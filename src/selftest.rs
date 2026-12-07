@@ -546,9 +546,14 @@ fn ctsign_live(address: SocketAddr, state: &SigningState) -> Vec<Check> {
         ),
         Check::new(
             "CTSIGN",
-            "API signxml trả 501 (chưa triển khai)",
+            "API signxml khóa khi chưa cho phép",
             expect(address, "/api/HubClient/signxml", Some(&json!({})), |v| {
-                v["status"] == 501
+                let status = v["status"].as_i64();
+                if api_enabled {
+                    status == Some(400) || status == Some(500)
+                } else {
+                    status == Some(403)
+                }
             }),
         ),
     ];
